@@ -1,7 +1,8 @@
 
 import sqlite3
+import os
 
-DB_NAME = "paintswirl.sqlite3"
+DB_NAME = os.getenv("DATABASE_PATH", "paintswirl.sqlite3")
 
 
 def get_connection():
