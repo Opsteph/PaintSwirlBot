@@ -1,5 +1,6 @@
 
 import discord
+from discord import app_commands
 from discord.ext import commands, tasks
 
 from datetime import datetime, time, timedelta, timezone
@@ -28,9 +29,15 @@ intents.message_content = True
 intents.messages = True
 
 bot = commands.Bot(
-    command_prefix="!",
+    command_prefix=commands.when_mentioned,
     intents=intents
 )
+
+
+@bot.event
+async def setup_hook():
+    # Registra i comandi Slash su Discord.
+    await bot.tree.sync()
 
 
 # ==================================================
@@ -391,18 +398,16 @@ async def publish_leaderboard(channel, day=None):
 
 
 # ==================================================
-# COMANDO !IMPORTA
+# COMANDI SLASH DISCORD
 # ==================================================
 
-@bot.command(name="importa")
-@commands.has_permissions(administrator=True)
-async def importa(ctx):
+@bot.tree.command(name="importa", description="Importa tutti i risultati storici di PaintSwirl")
+@app_commands.checks.has_permissions(administrator=True)
+async def importa(interaction: discord.Interaction):
+
+    await interaction.response.defer(thinking=True)
 
     channel = await bot.fetch_channel(CHANNEL_ID)
-
-    status = await ctx.send(
-        "📥 Importazione di tutti i risultati storici in corso..."
-    )
 
     count = await import_results(channel)
 
@@ -411,37 +416,45 @@ async def importa(ctx):
     for (day,) in days:
         award_daily_points(day)
 
-    await status.edit(
-        content=(
-            "✅ **Importazione completata!**\n"
-            f"📥 Nuovi risultati: **{count}**\n"
-            f"📅 Giornate elaborate: **{len(days)}**"
-        )
+    await interaction.followup.send(
+        "✅ **Importazione completata!**\n"
+        f"📥 Nuovi risultati: **{count}**\n"
+        f"📅 Giornate elaborate: **{len(days)}**"
     )
 
 
-# ==================================================
-# COMANDO !CLASSIFICA
-# ==================================================
+@bot.tree.command(name="classifica", description="Pubblica la classifica giornaliera di PaintSwirl")
+async def classifica(interaction: discord.Interaction):
 
-@bot.command(name="classifica")
-async def classifica(ctx):
+    await interaction.response.defer(thinking=True)
 
     channel = await bot.fetch_channel(CHANNEL_ID)
-
     await publish_leaderboard(channel)
 
+    await interaction.followup.send("✅ Classifica giornaliera pubblicata!")
 
-# ==================================================
-# COMANDO !GENERALE
-# ==================================================
 
-@bot.command(name="generale")
-async def generale(ctx):
+@bot.tree.command(name="generale", description="Mostra la classifica generale di PaintSwirl")
+async def generale(interaction: discord.Interaction):
 
-    await ctx.send(
+    await interaction.response.send_message(
         build_general_leaderboard()
     )
+
+
+@bot.tree.error
+async def on_app_command_error(interaction: discord.Interaction, error: app_commands.AppCommandError):
+
+    if isinstance(error, app_commands.MissingPermissions):
+        message = "❌ Non hai i permessi per utilizzare questo comando."
+    else:
+        print(f"Errore comando Slash: {error}")
+        message = "❌ Si è verificato un errore durante il comando."
+
+    if interaction.response.is_done():
+        await interaction.followup.send(message, ephemeral=True)
+    else:
+        await interaction.response.send_message(message, ephemeral=True)
 
 
 # ==================================================
@@ -483,32 +496,6 @@ async def on_ready():
 
     if not daily_leaderboard.is_running():
         daily_leaderboard.start()
-
-
-# ==================================================
-# GESTIONE ERRORI COMANDI
-# ==================================================
-
-@bot.event
-async def on_command_error(ctx, error):
-
-    if isinstance(error, commands.MissingPermissions):
-
-        await ctx.send(
-            "❌ Non hai i permessi per utilizzare questo comando."
-        )
-
-    elif isinstance(error, commands.CommandNotFound):
-
-        pass
-
-    else:
-
-        print(f"Errore comando: {error}")
-
-        await ctx.send(
-            "❌ Si è verificato un errore durante il comando."
-        )
 
 
 # ==================================================
