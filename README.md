@@ -123,11 +123,11 @@ Il database SQLite viene creato automaticamente al primo avvio.
 
 | Comando | Descrizione |
 |:---|:---|
-| `!importa` | Importa tutti i risultati storici e ricostruisce i punti. |
-| `!classifica` | Pubblica immediatamente la classifica giornaliera. |
-| `!generale` | Mostra la classifica generale dei punti. |
+| `/importa` | Importa tutti i risultati storici e ricostruisce i punti. |
+| `/classifica` | Pubblica immediatamente la classifica giornaliera. |
+| `/generale` | Mostra la classifica generale dei punti. |
 
-Il comando `!importa` è riservato agli amministratori del server.
+Il comando `/importa` è riservato agli amministratori del server.
 
 ## 🕘 Classifica automatica
 
