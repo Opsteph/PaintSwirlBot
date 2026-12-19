@@ -1,4 +1,3 @@
-
 import discord
 from discord import app_commands
 from discord.ext import commands, tasks
@@ -11,6 +10,7 @@ import database
 
 import re
 import os
+import logging
 
 
 # ==================================================
@@ -448,7 +448,7 @@ async def on_app_command_error(interaction: discord.Interaction, error: app_comm
     if isinstance(error, app_commands.MissingPermissions):
         message = "❌ Non hai i permessi per utilizzare questo comando."
     else:
-        print(f"Errore comando Slash: {error}")
+        logging.error("Errore comando Slash: %s", error, exc_info=error)
         message = "❌ Si è verificato un errore durante il comando."
 
     if interaction.response.is_done():
@@ -488,11 +488,8 @@ async def before_daily():
 @bot.event
 async def on_ready():
 
-    print("━━━━━━━━━━━━━━━━━━━━━━━━")
-    print(f"✅ Bot online: {bot.user}")
-    print("🎨 PaintSwirl Leaderboard")
-    print("⏰ Classifica giornaliera: 21:00")
-    print("━━━━━━━━━━━━━━━━━━━━━━━━")
+    logging.info("✅ Bot online: %s", bot.user)
+    logging.info("🎨 PaintSwirl Leaderboard - classifica giornaliera alle 21:00")
 
     if not daily_leaderboard.is_running():
         daily_leaderboard.start()
